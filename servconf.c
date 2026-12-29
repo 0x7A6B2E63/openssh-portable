@@ -399,14 +399,18 @@ fill_default_server_options(ServerOptions *options)
 	if (options->per_source_penalty.penalty_max < 0.0)
 		options->per_source_penalty.penalty_max = 600.0;
 	if (options->num_authkeys_files == 0) {
+		char *ak1 = ssh_user_file("authorized_keys");
+		char *ak2 = ssh_user_file("authorized_keys2");
 		opt_array_append("[default]", 0, "AuthorizedKeysFiles",
 		    &options->authorized_keys_files,
 		    &options->num_authkeys_files,
-		    _PATH_SSH_USER_PERMITTED_KEYS);
+		    ak1);
 		opt_array_append("[default]", 0, "AuthorizedKeysFiles",
 		    &options->authorized_keys_files,
 		    &options->num_authkeys_files,
-		    _PATH_SSH_USER_PERMITTED_KEYS2);
+		    ak2);
+		free(ak1);
+		free(ak2);
 	}
 	if (options->ip_qos_interactive == -1)
 		options->ip_qos_interactive = IPTOS_DSCP_EF;

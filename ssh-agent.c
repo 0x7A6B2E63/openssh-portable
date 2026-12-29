@@ -2579,8 +2579,13 @@ main(int ac, char **av)
 
 	if (T_flag)
 		socket_dirspec = xstrdup(_PATH_SSH_AGENT_SOCKET_TMPDIR);
-	else if (socket_dirspec == NULL && agentsocket == NULL)
-		socket_dirspec = xstrdup(_PATH_SSH_AGENT_SOCKET_DIR);
+	else if (socket_dirspec == NULL && agentsocket == NULL) {
+		const char *xdg = getenv("XDG_RUNTIME_DIR");
+		if (xdg != NULL && *xdg != '\0')
+			socket_dirspec = xasprintf("user:%s/ssh", xdg);
+		else
+			socket_dirspec = xstrdup(_PATH_SSH_AGENT_SOCKET_DIR);
+	}
 
 	if (ac == 0 && !c_flag && !s_flag) {
 		shell = getenv("SHELL");
@@ -2617,8 +2622,8 @@ main(int ac, char **av)
 			fatal("Couldn't determine home directory");
 		agent_cleanup_stale(socket_dirspec,
 		    pw->pw_name, pw->pw_uid, homedir, u_flag > 1);
-		printf("Deleted stale agent sockets in ~/%s\n",
-		    _PATH_SSH_AGENT_SOCKET_DIR);
+		printf("Deleted stale agent sockets in %s\n",
+		    socket_dirspec);
 		exit(0);
 	}
 

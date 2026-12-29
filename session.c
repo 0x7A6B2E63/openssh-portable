@@ -1077,8 +1077,11 @@ do_setup_env(struct ssh *ssh, Session *s, const char *shell)
 
 	/* read $HOME/.ssh/environment. */
 	if (options.permit_user_env) {
-		snprintf(buf, sizeof buf, "%.200s/%s/environment",
-		    pw->pw_dir, _PATH_SSH_USER_DIR);
+		char *envfile = ssh_user_file("environment");
+		if (strlen(envfile) >= sizeof(buf))
+			fatal("environment file path too long: %s", envfile);
+		snprintf(buf, sizeof buf, "%s", envfile);
+		free(envfile);
 		read_environment_file(&env, &envsize, buf,
 		    options.permit_user_env_allowlist);
 	}
@@ -1166,7 +1169,11 @@ do_rc_files(struct ssh *ssh, Session *s, const char *shell)
 
 	do_xauth =
 	    s->display != NULL && s->auth_proto != NULL && s->auth_data != NULL;
-	xasprintf(&user_rc, "%s/%s", s->pw->pw_dir, _PATH_SSH_USER_RC);
+	{
+		char *rcfile = ssh_user_file("rc");
+		xasprintf(&user_rc, "%s", rcfile);
+		free(rcfile);
+	}
 
 	/* ignore _PATH_SSH_USER_RC for subsystems and admin forced commands */
 	if (!s->is_subsystem && options.adm_forced_command == NULL &&

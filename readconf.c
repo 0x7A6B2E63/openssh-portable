@@ -2156,9 +2156,12 @@ parse_pubkey_algos:
 				goto out;
 			}
 			if (!path_absolute(p) && *p != '~') {
-				xasprintf(&arg2, "%s/%s",
-				    (flags & SSHCONF_USERCONF) ?
-				    "~/" _PATH_SSH_USER_DIR : SSHDIR, p);
+				if ((flags & SSHCONF_USERCONF) != 0) {
+					char *udir = ssh_user_dir();
+					xasprintf(&arg2, "%s/%s", udir, p);
+					free(udir);
+				} else
+					xasprintf(&arg2, "%s/%s", SSHDIR, p);
 			} else {
 				arg2 = xstrdup(p);
 			}
@@ -2986,22 +2989,31 @@ fill_default_options(Options * options)
 		options->add_keys_to_agent_lifespan = 0;
 	}
 	if (options->num_identity_files == 0) {
-		add_identity_file(options, "~/",
-		    _PATH_SSH_CLIENT_ID_MLDSA44_ED25519, 0);
-		add_identity_file(options, "~/",
-		    _PATH_SSH_CLIENT_ID_MLDSA87_P384, 0);
-		add_identity_file(options, "~/",
-		    _PATH_SSH_CLIENT_ID_ECDSA384_SK, 0);
-		add_identity_file(options, "~/",
-		    _PATH_SSH_CLIENT_ID_ECDSA_SK, 0);
-		add_identity_file(options, "~/",
-		    _PATH_SSH_CLIENT_ID_ECDSA, 0);
-		add_identity_file(options, "~/",
-		    _PATH_SSH_CLIENT_ID_ED25519_SK, 0);
-		add_identity_file(options, "~/",
-		    _PATH_SSH_CLIENT_ID_ED25519, 0);
-		add_identity_file(options, "~/",
-		    _PATH_SSH_CLIENT_ID_RSA, 0);
+		char *id;
+		id = ssh_keys_file(_PATH_SSH_CLIENT_ID_MLDSA44_ED25519);
+		add_identity_file(options, NULL, id, 0);
+		free(id);
+		id = ssh_keys_file(_PATH_SSH_CLIENT_ID_MLDSA87_P384);
+		add_identity_file(options, NULL, id, 0);
+		free(id);
+		id = ssh_keys_file(_PATH_SSH_CLIENT_ID_ECDSA384_SK);
+		add_identity_file(options, NULL, id, 0);
+		free(id);
+		id = ssh_keys_file(_PATH_SSH_CLIENT_ID_ECDSA_SK);
+		add_identity_file(options, NULL, id, 0);
+		free(id);
+		id = ssh_keys_file(_PATH_SSH_CLIENT_ID_ECDSA);
+		add_identity_file(options, NULL, id, 0);
+		free(id);
+		id = ssh_keys_file(_PATH_SSH_CLIENT_ID_ED25519_SK);
+		add_identity_file(options, NULL, id, 0);
+		free(id);
+		id = ssh_keys_file(_PATH_SSH_CLIENT_ID_ED25519);
+		add_identity_file(options, NULL, id, 0);
+		free(id);
+		id = ssh_keys_file(_PATH_SSH_CLIENT_ID_RSA);
+		add_identity_file(options, NULL, id, 0);
+		free(id);
 	}
 	if (options->escape_char == -1)
 		options->escape_char = '~';
@@ -3022,9 +3034,9 @@ fill_default_options(Options * options)
 	}
 	if (options->num_user_hostfiles == 0) {
 		options->user_hostfiles[options->num_user_hostfiles++] =
-		    xstrdup(_PATH_SSH_USER_HOSTFILE);
+		    ssh_user_file("known_hosts");
 		options->user_hostfiles[options->num_user_hostfiles++] =
-		    xstrdup(_PATH_SSH_USER_HOSTFILE2);
+		    ssh_user_file("known_hosts2");
 	}
 	if (options->log_level == SYSLOG_LEVEL_NOT_SET)
 		options->log_level = SYSLOG_LEVEL_INFO;

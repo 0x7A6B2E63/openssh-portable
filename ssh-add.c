@@ -1011,10 +1011,14 @@ main(int argc, char **argv)
 
 	if (hostkey_files == NULL) {
 		/* use defaults from readconf.c */
-		stringlist_append(&hostkey_files, _PATH_SSH_USER_HOSTFILE);
-		stringlist_append(&hostkey_files, _PATH_SSH_USER_HOSTFILE2);
+		char *kh1 = ssh_user_file("known_hosts");
+		char *kh2 = ssh_user_file("known_hosts2");
+		stringlist_append(&hostkey_files, kh1);
+		stringlist_append(&hostkey_files, kh2);
 		stringlist_append(&hostkey_files, _PATH_SSH_SYSTEM_HOSTFILE);
 		stringlist_append(&hostkey_files, _PATH_SSH_SYSTEM_HOSTFILE2);
+		free(kh1);
+		free(kh2);
 	}
 	if (dest_constraint_strings != NULL) {
 		for (i = 0; dest_constraint_strings[i] != NULL; i++) {
@@ -1075,8 +1079,9 @@ main(int argc, char **argv)
 		}
 
 		for (i = 0; default_files[i]; i++) {
-			snprintf(buf, sizeof(buf), "%s/%s", pw->pw_dir,
-			    default_files[i]);
+			char *kf = ssh_keys_file(default_files[i]);
+			snprintf(buf, sizeof(buf), "%s", kf);
+			free(kf);
 			if (stat(buf, &st) == -1)
 				continue;
 			if (do_file(agent_fd, deleting, key_only, cert_only,

@@ -3440,3 +3440,91 @@ mkdir_path(const char *target, mode_t mode)
 	return ret;
 #endif
 }
+
+/*
+ * ssh_user_dir - XDG-aware resolution of the user's SSH config directory.
+ *
+ * Returns a freshly allocated path that callers must free. When
+ * XDG_CONFIG_HOME is set, use $XDG_CONFIG_HOME/ssh; otherwise fall back to
+ * ~/.ssh so existing installations keep working (default compat mode).
+ * Never used for writing newly generated keys.
+ */
+char *
+ssh_user_dir(void)
+{
+	const char *xdg, *home;
+	struct passwd *pw;
+	char *dir;
+
+	xdg = getenv("XDG_CONFIG_HOME");
+	if (xdg != NULL && *xdg != '\0' && xdg[0] == '/') {
+		if (xasprintf(&dir, "%s/ssh", xdg) == -1)
+			fatal("ssh_user_dir: xasprintf");
+		return dir;
+	}
+
+	if ((pw = getpwuid(getuid())) == NULL)
+		fatal("ssh_user_dir: getpwuid failed");
+	home = pw->pw_dir;
+	if (home == NULL || *home == '\0')
+		fatal("ssh_user_dir: no home directory");
+
+	if (xasprintf(&dir, "%s/" _PATH_SSH_USER_DIR, home) == -1)
+		fatal("ssh_user_dir: xasprintf");
+	return dir;
+}
+
+/*
+ * ssh_user_file - XDG-aware resolution of ~/.ssh/<file>.
+ * Returns a freshly allocated path that callers must free. Falls back to
+ * ~/.ssh when XDG_CONFIG_HOME is not set (default compat mode).
+ */
+char *
+ssh_user_file(const char *file)
+{
+	char *dir, *path;
+
+	dir = ssh_user_dir();
+	if (xasprintf(&path, "%s/%s", dir, file) == -1)
+		fatal("ssh_user_file: xasprintf");
+	free(dir);
+	return path;
+}
+
+/*
+ * ssh_keys_dir - directory for client keys, outside $HOME.
+ * Default: /var/lib/ssh-keys/<username>. Returns a freshly allocated path.
+ */
+char *
+ssh_keys_dir(void)
+{
+	struct passwd *pw;
+	const char *user;
+	char *dir;
+
+	if ((pw = getpwuid(getuid())) == NULL)
+		fatal("ssh_keys_dir: getpwuid failed");
+	user = pw->pw_name;
+	if (user == NULL || *user == '\0')
+		fatal("ssh_keys_dir: no username");
+
+	if (xasprintf(&dir, "%s/%s", _PATH_SSH_KEYS_DIR, user) == -1)
+		fatal("ssh_keys_dir: xasprintf");
+	return dir;
+}
+
+/*
+ * ssh_keys_file - resolve <name> inside the keys directory.
+ * Returns a freshly allocated path that callers must free.
+ */
+char *
+ssh_keys_file(const char *name)
+{
+	char *dir, *path;
+
+	dir = ssh_keys_dir();
+	if (xasprintf(&path, "%s/%s", dir, name) == -1)
+		fatal("ssh_keys_file: xasprintf");
+	free(dir);
+	return path;
+}

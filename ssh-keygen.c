@@ -287,8 +287,18 @@ ask_filename(struct passwd *pw, const char *prompt)
 			fatal("bad key type");
 		}
 	}
-	snprintf(identity_file, sizeof(identity_file),
-	    "%s/%s", pw->pw_dir, name);
+	(void)pw;
+	{
+		char *kf = ssh_keys_file(name);
+		char *kdir = ssh_keys_dir();
+		if (mkdir_path(kdir, 0700) != 0)
+			error("Could not create key directory '%s'", kdir);
+		free(kdir);
+		if (strlen(kf) >= sizeof(identity_file))
+			fatal("key file path too long: %s", kf);
+		snprintf(identity_file, sizeof(identity_file), "%s", kf);
+		free(kf);
+	}
 	printf("%s (%s): ", prompt, identity_file);
 	fflush(stdout);
 	if (fgets(buf, sizeof(buf), stdin) == NULL)
@@ -1316,7 +1326,7 @@ do_known_hosts(struct passwd *pw, const char *name, int find_host,
 	FILE *in;
 
 	if (!have_identity) {
-		cp = tilde_expand_filename(_PATH_SSH_USER_HOSTFILE, pw->pw_uid);
+		cp = ssh_user_file("known_hosts");
 		if (strlcpy(identity_file, cp, sizeof(identity_file)) >=
 		    sizeof(identity_file))
 			fatal("Specified known hosts path too long");

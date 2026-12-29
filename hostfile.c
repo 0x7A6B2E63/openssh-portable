@@ -509,7 +509,7 @@ hostfile_create_user_ssh_dir(const char *filename, int notify)
 	if ((p = strrchr(filename, '/')) == NULL)
 		return;
 	len = p - filename;
-	dotsshdir = tilde_expand_filename("~/" _PATH_SSH_USER_DIR, getuid());
+	dotsshdir = ssh_user_dir();
 	if (strlen(dotsshdir) > len || strncmp(filename, dotsshdir, len) != 0)
 		goto out; /* not ~/.ssh prefixed */
 	if (stat(dotsshdir, &st) == 0)

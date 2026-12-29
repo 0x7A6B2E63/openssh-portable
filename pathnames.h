@@ -66,6 +66,10 @@
  * directory should be world-readable (though not all files are).
  */
 #define _PATH_SSH_USER_DIR		".ssh"
+/* XDG-aware locations (new defaults; ~/.ssh kept for compat) */
+#define _PATH_SSH_XDG_CONFIG_DIR	"ssh"
+#define _PATH_SSH_KEYS_DIR		"/var/lib/ssh-keys"
+#define _PATH_SSH_RUNTIME_DIR		"ssh"
 
 
 /*
@@ -89,15 +93,17 @@
 /*
  * Name of the default file containing client-side authentication key. This
  * file should only be readable by the user him/herself.
+ * These are bare filenames; the directory is resolved by ssh_keys_file()
+ * (default: /var/lib/ssh-keys/<username>, outside $HOME).
  */
-#define _PATH_SSH_CLIENT_ID_ECDSA	_PATH_SSH_USER_DIR "/id_ecdsa"
-#define _PATH_SSH_CLIENT_ID_RSA		_PATH_SSH_USER_DIR "/id_rsa"
-#define _PATH_SSH_CLIENT_ID_ED25519	_PATH_SSH_USER_DIR "/id_ed25519"
-#define _PATH_SSH_CLIENT_ID_ECDSA384_SK	_PATH_SSH_USER_DIR "/id_ecdsa384_sk"
-#define _PATH_SSH_CLIENT_ID_ECDSA_SK	_PATH_SSH_USER_DIR "/id_ecdsa_sk"
-#define _PATH_SSH_CLIENT_ID_ED25519_SK	_PATH_SSH_USER_DIR "/id_ed25519_sk"
-#define _PATH_SSH_CLIENT_ID_MLDSA44_ED25519 _PATH_SSH_USER_DIR "/id_mldsa44_ed25519"
-#define _PATH_SSH_CLIENT_ID_MLDSA87_P384 _PATH_SSH_USER_DIR "/id_mldsa87_p384"
+#define _PATH_SSH_CLIENT_ID_ECDSA	"id_ecdsa"
+#define _PATH_SSH_CLIENT_ID_RSA		"id_rsa"
+#define _PATH_SSH_CLIENT_ID_ED25519	"id_ed25519"
+#define _PATH_SSH_CLIENT_ID_ECDSA384_SK	"id_ecdsa384_sk"
+#define _PATH_SSH_CLIENT_ID_ECDSA_SK	"id_ecdsa_sk"
+#define _PATH_SSH_CLIENT_ID_ED25519_SK	"id_ed25519_sk"
+#define _PATH_SSH_CLIENT_ID_MLDSA44_ED25519 "id_mldsa44_ed25519"
+#define _PATH_SSH_CLIENT_ID_MLDSA87_P384 "id_mldsa87_p384"
 
 /*
  * Configuration file in user's home directory.  This file need not be

@@ -587,8 +587,14 @@ process_config_files(const char *host_name, struct passwd *pw,
 			fatal("Can't open user config file %.100s: "
 			    "%.100s", config, strerror(errno));
 	} else {
-		r = snprintf(buf, sizeof buf, "%s/%s", pw->pw_dir,
-		    _PATH_SSH_USER_CONFFILE);
+		{
+			char *udir = ssh_user_dir();
+			if (strlen(udir) + 1 + strlen("config") >= sizeof(buf))
+				fatal("ssh config path too long: %s/config", udir);
+			r = snprintf(buf, sizeof buf, "%s/%s", udir,
+			    "config");
+			free(udir);
+		}
 		if (r > 0 && (size_t)r < sizeof(buf))
 			(void)read_config_file(buf, pw, host, host_name, cmd,
 			    &options, SSHCONF_CHECKPERM | SSHCONF_USERCONF |
