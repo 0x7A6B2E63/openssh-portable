@@ -57,6 +57,7 @@
 #include "hostfile.h"
 #include "log.h"
 #include "misc.h"
+#include "xdg.h"
 #include "pathnames.h"
 #include "ssherr.h"
 #include "digest.h"

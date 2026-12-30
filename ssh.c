@@ -88,6 +88,7 @@
 #include "clientloop.h"
 #include "log.h"
 #include "misc.h"
+#include "xdg.h"
 #include "readconf.h"
 #include "sshconnect.h"
 #include "kex.h"

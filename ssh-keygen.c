@@ -48,6 +48,7 @@
 #include "pathnames.h"
 #include "log.h"
 #include "misc.h"
+#include "xdg.h"
 #include "match.h"
 #include "hostfile.h"
 #include "dns.h"
@@ -242,7 +243,7 @@ confirm_overwrite(const char *filename)
 }
 
 static void
-ask_filename(struct passwd *pw, const char *prompt)
+ask_filename(const char *prompt)
 {
 	char buf[1024];
 	char *name = NULL;
@@ -287,13 +288,8 @@ ask_filename(struct passwd *pw, const char *prompt)
 			fatal("bad key type");
 		}
 	}
-	(void)pw;
 	{
 		char *kf = ssh_keys_file(name);
-		char *kdir = ssh_keys_dir();
-		if (mkdir_path(kdir, 0700) != 0)
-			error("Could not create key directory '%s'", kdir);
-		free(kdir);
 		if (strlen(kf) >= sizeof(identity_file))
 			fatal("key file path too long: %s", kf);
 		snprintf(identity_file, sizeof(identity_file), "%s", kf);
@@ -444,7 +440,7 @@ do_convert_to(struct passwd *pw)
 	int r, private = 0;
 
 	if (!have_identity)
-		ask_filename(pw, "Enter file in which the key is");
+		ask_filename("Enter file in which the key is");
 	if (stat(identity_file, &st) == -1)
 		fatal("%s: %s: %s", __progname, identity_file, strerror(errno));
 
@@ -780,7 +776,7 @@ do_convert_from(struct passwd *pw)
 	struct stat st;
 
 	if (!have_identity)
-		ask_filename(pw, "Enter file in which the key is");
+		ask_filename("Enter file in which the key is");
 	if (stat(identity_file, &st) == -1)
 		fatal("%s: %s: %s", __progname, identity_file, strerror(errno));
 
@@ -835,7 +831,7 @@ do_print_public(struct passwd *pw)
 	char *comment = NULL;
 
 	if (!have_identity)
-		ask_filename(pw, "Enter file in which the key is");
+		ask_filename("Enter file in which the key is");
 	if (stat(identity_file, &st) == -1)
 		fatal("%s: %s", identity_file, strerror(errno));
 	prv = load_identity(identity_file, &comment);
@@ -975,7 +971,7 @@ do_fingerprint(struct passwd *pw)
 	u_long lnum = 0;
 
 	if (!have_identity)
-		ask_filename(pw, "Enter file in which the key is");
+		ask_filename("Enter file in which the key is");
 	path = identity_file;
 
 	if (strcmp(identity_file, "-") == 0) {
@@ -1479,7 +1475,7 @@ do_change_passphrase(struct passwd *pw, char * const *opts, size_t nopts)
 	size_t i;
 
 	if (!have_identity)
-		ask_filename(pw, "Enter file in which the key is");
+		ask_filename("Enter file in which the key is");
 	if (stat(identity_file, &st) == -1)
 		fatal("%s: %s", identity_file, strerror(errno));
 	/* Try to load the file with empty passphrase. */
@@ -1638,7 +1634,7 @@ do_change_comment(struct passwd *pw, const char *identity_comment)
 	int r;
 
 	if (!have_identity)
-		ask_filename(pw, "Enter file in which the key is");
+		ask_filename("Enter file in which the key is");
 	if (stat(identity_file, &st) == -1)
 		fatal("%s: %s", identity_file, strerror(errno));
 	if ((r = sshkey_load_private(identity_file, "",
@@ -2310,7 +2306,7 @@ do_show_cert(struct passwd *pw)
 	u_long lnum = 0;
 
 	if (!have_identity)
-		ask_filename(pw, "Enter file in which the key is");
+		ask_filename("Enter file in which the key is");
 	if (strcmp(identity_file, "-") != 0 && stat(identity_file, &st) == -1)
 		fatal("%s: %s: %s", __progname, identity_file, strerror(errno));
 
@@ -4577,7 +4573,7 @@ main(int argc, char **argv)
 		fatal_r(r, "sshkey_from_private");
 
 	if (!have_identity)
-		ask_filename(pw, "Enter file in which to save the key");
+		ask_filename("Enter file in which to save the key");
 
 	/* Create ~/.ssh directory if it doesn't already exist. */
 	hostfile_create_user_ssh_dir(identity_file, !quiet);

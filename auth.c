@@ -381,13 +381,24 @@ auth_root_allowed(struct ssh *ssh, const char *method)
 char *
 expand_authorized_keys(const char *filename, struct passwd *pw)
 {
-	char *file, uidstr[32], ret[PATH_MAX];
+	char *file, uidstr[32], ret[PATH_MAX], *xdg = NULL;
 	int i;
 
 	snprintf(uidstr, sizeof(uidstr), "%llu",
 	    (unsigned long long)pw->pw_uid);
+	{
+		const char *e = getenv("XDG_CONFIG_HOME");
+		if (e != NULL && *e != '\0' && e[0] == '/') {
+			if (xasprintf(&xdg, "%s", e) == -1)
+				fatal("expand_authorized_keys: xasprintf");
+		} else {
+			if (xasprintf(&xdg, "%s/.config", pw->pw_dir) == -1)
+				fatal("expand_authorized_keys: xasprintf");
+		}
+	}
 	file = percent_expand(filename, "h", pw->pw_dir,
-	    "u", pw->pw_name, "U", uidstr, (char *)NULL);
+	    "u", pw->pw_name, "U", uidstr, "x", xdg, (char *)NULL);
+	free(xdg);
 
 	/*
 	 * Ensure that filename starts anchored. If not, be backward

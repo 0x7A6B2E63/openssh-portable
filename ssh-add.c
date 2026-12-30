@@ -66,6 +66,7 @@
 #include "authfile.h"
 #include "pathnames.h"
 #include "misc.h"
+#include "xdg.h"
 #include "ssherr.h"
 #include "digest.h"
 #include "ssh-sk.h"

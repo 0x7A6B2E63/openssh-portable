@@ -50,6 +50,7 @@
 #include "log.h"
 #include "sshkey.h"
 #include "misc.h"
+#include "xdg.h"
 #include "readconf.h"
 #include "match.h"
 #include "kex.h"

@@ -39,6 +39,7 @@
 #include "sshbuf.h"
 #include "log.h"
 #include "misc.h"
+#include "xdg.h"
 #include "servconf.h"
 #include "sshkey.h"
 #include "hostfile.h"

@@ -89,10 +89,6 @@ double	 convtime_double(const char *);
 const char *fmt_timeframe(time_t t);
 int	 tilde_expand(const char *, uid_t, int, char **);
 char	*tilde_expand_filename(const char *, uid_t);
-char	*ssh_user_dir(void); /* XDG-aware ~/.ssh resolution */
-char	*ssh_user_file(const char *); /* XDG-aware ~/.ssh/<file> resolution */
-char	*ssh_keys_dir(void); /* key dir: /var/lib/ssh-keys/<username> */
-char	*ssh_keys_file(const char *); /* <keys_dir>/<name> */
 
 char	*dollar_expand(int *, const char *string, ...);
 char	*percent_expand(const char *, ...) __attribute__((__sentinel__));
