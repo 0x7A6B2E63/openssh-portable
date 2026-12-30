@@ -1322,7 +1322,7 @@ do_known_hosts(struct passwd *pw, const char *name, int find_host,
 	FILE *in;
 
 	if (!have_identity) {
-		cp = ssh_user_file("known_hosts");
+		cp = ssh_data_file("known_hosts");
 		if (strlcpy(identity_file, cp, sizeof(identity_file)) >=
 		    sizeof(identity_file))
 			fatal("Specified known hosts path too long");

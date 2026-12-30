@@ -128,42 +128,6 @@ ssh_data_file(const char *name)
 }
 
 char *
-ssh_cache_dir(void)
-{
-	const char *xdg, *home;
-	struct passwd *pw;
-	char *dir;
-
-	xdg = getenv("XDG_CACHE_HOME");
-	if (xdg != NULL && *xdg != '\0' && xdg[0] == '/') {
-		if (xasprintf(&dir, "%s/ssh", xdg) == -1)
-			fatal("ssh_cache_dir: xasprintf");
-	} else {
-		if ((pw = getpwuid(getuid())) == NULL)
-			fatal("ssh_cache_dir: getpwuid failed");
-		home = pw->pw_dir;
-		if (home == NULL || *home == '\0')
-			fatal("ssh_cache_dir: no home directory");
-		if (xasprintf(&dir, "%s/.cache/ssh", home) == -1)
-			fatal("ssh_cache_dir: xasprintf");
-	}
-	if (mkdir_path(dir, 0700) != 0)
-		error("Could not create cache directory '%s'", dir);
-	return dir;
-}
-
-char *
-ssh_cache_file(const char *name)
-{
-	char *dir, *path;
-	dir = ssh_cache_dir();
-	if (xasprintf(&path, "%s/%s", dir, name) == -1)
-		fatal("ssh_cache_file: xasprintf");
-	free(dir);
-	return path;
-}
-
-char *
 ssh_keys_dir(void)
 {
 	char *dir, *path;

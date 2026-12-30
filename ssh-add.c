@@ -1012,8 +1012,8 @@ main(int argc, char **argv)
 
 	if (hostkey_files == NULL) {
 		/* use defaults from readconf.c */
-		char *kh1 = ssh_user_file("known_hosts");
-		char *kh2 = ssh_user_file("known_hosts2");
+		char *kh1 = ssh_data_file("known_hosts");
+		char *kh2 = ssh_data_file("known_hosts2");
 		stringlist_append(&hostkey_files, kh1);
 		stringlist_append(&hostkey_files, kh2);
 		stringlist_append(&hostkey_files, _PATH_SSH_SYSTEM_HOSTFILE);

@@ -3035,9 +3035,9 @@ fill_default_options(Options * options)
 	}
 	if (options->num_user_hostfiles == 0) {
 		options->user_hostfiles[options->num_user_hostfiles++] =
-		    ssh_user_file("known_hosts");
+		    ssh_data_file("known_hosts");
 		options->user_hostfiles[options->num_user_hostfiles++] =
-		    ssh_user_file("known_hosts2");
+		    ssh_data_file("known_hosts2");
 	}
 	if (options->log_level == SYSLOG_LEVEL_NOT_SET)
 		options->log_level = SYSLOG_LEVEL_INFO;

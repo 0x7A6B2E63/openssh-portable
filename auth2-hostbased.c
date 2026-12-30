@@ -243,7 +243,7 @@ hostbased_key_allowed(struct ssh *ssh, struct passwd *pw,
 
 	{
 		char *kh1 = options.ignore_user_known_hosts ? NULL :
-		    ssh_user_file("known_hosts");
+		    ssh_data_file("known_hosts");
 		host_status = check_key_in_hostfiles(pw, key, lookup,
 		    _PATH_SSH_SYSTEM_HOSTFILE, kh1);
 		free(kh1);
@@ -255,7 +255,7 @@ hostbased_key_allowed(struct ssh *ssh, struct passwd *pw,
 	 * files must never be accepted.
 	 */
 	if (host_status != HOST_REVOKED) {
-		char *kh2 = ssh_user_file("known_hosts2");
+		char *kh2 = ssh_data_file("known_hosts2");
 		host_status2 = check_key_in_hostfiles(pw, key, lookup,
 		    _PATH_SSH_SYSTEM_HOSTFILE2,
 		    options.ignore_user_known_hosts ? NULL : kh2);

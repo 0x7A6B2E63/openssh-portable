@@ -28,8 +28,6 @@ char	*ssh_user_file(const char *file);
  */
 char	*ssh_data_dir(void);
 char	*ssh_data_file(const char *name);
-char	*ssh_cache_dir(void);
-char	*ssh_cache_file(const char *name);
 char	*ssh_keys_dir(void);
 
 /*
